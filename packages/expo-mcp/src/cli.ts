@@ -17,7 +17,8 @@ const args = minimist(process.argv.slice(2), {
 });
 const programName = packageJson.name;
 const projectRoot = (args.root as string | undefined) ?? resolveProjectRoot();
-const devServerUrl: string | undefined = args['dev-server-url'];
+const devServerUrl: string = args['dev-server-url'] ?? 'http://localhost:8081';
+const mcpServerUrl: string | undefined = args['mcp-server-url'];
 
 if (args.help) {
   showHelp(programName);
@@ -26,10 +27,6 @@ if (args.help) {
 if (args.version) {
   console.log(packageJson.version);
   process.exit(0);
-}
-if (!devServerUrl) {
-  console.error(`Error: required option '--dev-server-url <devServerUrl>' not specified`);
-  process.exit(1);
 }
 
 if (typeof args['collect-logs'] === 'string') {
@@ -49,9 +46,9 @@ if (typeof args['collect-logs'] === 'string') {
 }
 
 const server =
-  args['mcp-server-url'] && args['dev-server-url']
+  mcpServerUrl && args['dev-server-url']
     ? new CompositeMcpServerProxy({
-        tunnelServerUrl: args['mcp-server-url'],
+        tunnelServerUrl: mcpServerUrl,
         projectRoot,
         devServerUrl,
         stdioMcpServerName: packageJson.name,
@@ -76,7 +73,7 @@ Usage: ${programName} [options]
 Options:
   -h, --help                          Show help
   -v, --version                       Show version
-  --dev-server-url <devServerUrl>     The URL of the running Expo dev server
+  --dev-server-url <devServerUrl>     The URL of the running Expo dev server (default: http://localhost:8081)
   --mcp-server-url <mcpServerUrl>     The URL of the MCP tunnel server to connect to
   --root <projectRoot>                The project root directory (default: current working directory)
   --app-id <appId>                    The app ID
